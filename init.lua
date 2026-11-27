@@ -13,6 +13,7 @@ vim.pack.add {
   'https://github.com/nvim-lua/plenary.nvim',
   'https://github.com/nvim-telescope/telescope.nvim',
   'https://github.com/dimchee/notes.nvim',
+  'https://github.com/sindrets/diffview.nvim',
   'https://github.com/NeogitOrg/neogit.git',
   'https://github.com/lewis6991/gitsigns.nvim',
   'https://github.com/nvim-mini/mini.completion',
@@ -21,6 +22,8 @@ vim.pack.add {
   'https://github.com/stevearc/overseer.nvim',
   'https://github.com/nvim-lualine/lualine.nvim',
   'https://github.com/akinsho/toggleterm.nvim',
+  'https://github.com/hat0uma/csvview.nvim',
+  'https://github.com/Owen-Dechow/videre.nvim',
   'https://github.com/lervag/vimtex',
   'https://github.com/MunifTanjim/nui.nvim',
   'https://github.com/denialofsandwich/sudo.nvim',
@@ -28,13 +31,17 @@ vim.pack.add {
   -- 'https://github.com/pablopunk/pi.nvim',
   'https://github.com/carderne/pi-nvim',
   'https://github.com/delphinus/md-render.nvim',
-  'https://github.com/chomosuke/typst-preview.nvim'
+  'https://github.com/chomosuke/typst-preview.nvim',
 }
 
 require('typst-preview').setup {
     invert_colors = 'auto',
 }
 
+require('videre').setup {
+  round_units = false,
+  simple_statusline = false,
+}
 require('sudo').setup()
 require('pi-nvim').setup()
 
@@ -42,7 +49,7 @@ vim.g.lean_config = { mappings = true }
 vim.g.vimtex_compiler_method = 'tectonic'
 vim.g.vimtex_compiler_tectonic = {
   options = {
-    -- '--synctex',
+    '--synctex',
     '-Z shell-escape',
     -- '--keep-logs',
   },
@@ -50,7 +57,7 @@ vim.g.vimtex_compiler_tectonic = {
 vim.g.vimtex_quickfix_enabled = true
 vim.g.vimtex_quickfix_method = 'pplatex'
 vim.g.vimtex_quickfix_mode = 2
--- vim.g.vimtex_view_method = 'zathura'
+vim.g.vimtex_view_method = 'zathura'
 vim.g.vimtex_view_automatic = true
 vim.g.vimtex_mappings_disable = { ['n'] = { 'K' } }
 -- vim.keymap.set('n', '<F5>', '<cmd>VimtexCompile<cr>', { silent = true, desc = 'Compile latex file' })
@@ -62,7 +69,6 @@ vim.g.vimtex_syntax_conceal_disable = true
 --     vim.wo.conceallevel = 2
 --   end,
 -- })
-
 require('toggleterm').setup {
   setup = 20,
   direction = 'horizontal',
@@ -83,8 +89,75 @@ require('lualine').setup {
   },
   sections = { lualine_c = { 'overseer', 'filename' } },
 }
+require('neogit').setup {
+  integrations = {
+    diffview = true,
+  },
+}
 require('overseer').setup {}
 local function get_zig_build(opts) return vim.fs.find('build.zig', { upward = true, type = 'file', path = opts.dir })[1] end
+
+local function zig_parser()
+  local diagnostics = {}
+  local clear_on_next = false
+  return {
+    result_version = 0,
+    parse = function(self, line)
+      if line:match '^Build Summary:' then
+        if line:find 'failed' then
+          clear_on_next = true
+        elseif #diagnostics > 0 then
+          diagnostics = {}
+          self.result_version = self.result_version + 1
+        end
+        return
+      end
+      local file, lnum, col, kind, msg = line:match '^(%S+):(%d+):(%d+): (%a+): (.*)$'
+      if not file then return end
+      if clear_on_next then
+        diagnostics = {}
+        clear_on_next = false
+      end
+      diagnostics[#diagnostics + 1] = {
+        filename = file,
+        lnum = tonumber(lnum),
+        col = tonumber(col),
+        text = msg,
+        type = kind == 'error' and 'E' or 'W',
+      }
+      self.result_version = self.result_version + 1
+    end,
+    get_result = function() return { diagnostics = diagnostics } end,
+    reset = function()
+      diagnostics = {}
+      clear_on_next = false
+    end,
+  }
+end
+
+require('overseer').register_template {
+  name = 'Zig run Watch',
+  builder = function()
+    return {
+      cmd = { 'zig' },
+      args = {
+        'build',
+        'run',
+        '-fincremental',
+        '--watch',
+      },
+      components = {
+        { 'on_output_parse', parser = zig_parser() },
+        { 'on_result_diagnostics', remove_on_restart = true },
+        'default',
+      },
+    }
+  end,
+  condition = {
+    callback = function() return vim.fn.filereadable 'build.zig' == 1 end,
+  },
+}
+
 require('overseer').register_template {
   name = 'zig build',
   cache_key = get_zig_build,
@@ -122,7 +195,7 @@ require('overseer').register_template {
                       errorformat = table.concat({
                         '%E%f:%l:%c: error: %m',
                         '%W%f:%l:%c: note: %m',
-                        '%Z%p^',
+                        '%Z%*[ ~^.-]',
                         '%-G%.%#',
                       }, ','),
                     },
@@ -160,7 +233,6 @@ vim.api.nvim_create_autocmd('PackChanged', {
     end
   end,
 })
-require('nvim-treesitter').install { 'lua', 'python', 'rust', 'html', 'javascript', 'zig' }
 vim.api.nvim_create_autocmd('User', {
   pattern = 'TSUpdate',
   callback = function()
@@ -182,6 +254,7 @@ vim.filetype.add {
     _hs = 'hyperscript',
   },
 }
+require('nvim-treesitter').install { 'lua', 'python', 'rust', 'html', 'javascript', 'zig', 'c' }
 
 require('conform').setup {
   formatters_by_ft = {
@@ -189,7 +262,7 @@ require('conform').setup {
   },
 }
 
-require('notes').setup { notes_dir = '~/.github/Notes' }
+require('notes').setup { notes_dir = '~/XDG/Notes' }
 require('mini.icons').setup {}
 require('oil').setup {}
 vim.cmd.colorscheme 'miniwinter'
@@ -214,6 +287,7 @@ require('gitsigns').setup {
 }
 
 vim.g.mapleader = ' '
+vim.g.maplocalleader = ','
 vim.keymap.set('n', '<leader>gg', '<cmd>Neogit<cr>', {})
 vim.keymap.set('n', '<leader>sg', '<cmd>Telescope live_grep<cr>', { desc = '[S]earch by [G]rep' })
 vim.keymap.set('n', '<leader><leader>', '<cmd>Telescope buffers<cr>', { desc = '[ ] Find existing buffers' })
@@ -248,8 +322,8 @@ vim.lsp.enable {
   'clangd',
   'tinymist',
   'rust_analyzer',
+'texlab',
 }
-
 require('mini.completion').setup {
   lsp_completion = {
     -- Without this config autocompletion is set up through `:h 'completefunc'`.
