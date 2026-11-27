@@ -27,6 +27,12 @@ vim.pack.add {
   'https://github.com/Julian/lean.nvim',
   -- 'https://github.com/pablopunk/pi.nvim',
   'https://github.com/carderne/pi-nvim',
+  'https://github.com/delphinus/md-render.nvim',
+  'https://github.com/chomosuke/typst-preview.nvim'
+}
+
+require('typst-preview').setup {
+    invert_colors = 'auto',
 }
 
 require('sudo').setup()
@@ -155,6 +161,27 @@ vim.api.nvim_create_autocmd('PackChanged', {
   end,
 })
 require('nvim-treesitter').install { 'lua', 'python', 'rust', 'html', 'javascript', 'zig' }
+vim.api.nvim_create_autocmd('User', {
+  pattern = 'TSUpdate',
+  callback = function()
+    require('nvim-treesitter.parsers').hyperscript = {
+      install_info = {
+        url = 'https://github.com/mbaraa/tree-sitter-hyperscript', -- not working
+        -- official treesitter - https://github.com/bigskysoftware/_hyperscript/tree/master/tools/common/tree-sitter-hyperscript
+        queries = 'queries',
+      },
+    }
+    -- Register the parser for the 'hyperscript' filetype
+    vim.treesitter.language.register('hyperscript', 'hyperscript')
+  end,
+})
+
+-- https://github.com/bigskysoftware/_hyperscript
+vim.filetype.add {
+  extension = {
+    _hs = 'hyperscript',
+  },
+}
 
 require('conform').setup {
   formatters_by_ft = {
@@ -210,7 +237,18 @@ vim.lsp.config('lua_ls', {
     },
   },
 })
-vim.lsp.enable { 'lua_ls', 'pyright', 'ruff', 'superhtml', 'zls', 'emmet_language_server', 'nixd', 'clangd' }
+vim.lsp.enable {
+  'lua_ls',
+  'pyright',
+  'ruff',
+  -- 'superhtml',
+  'zls',
+  -- 'emmet_language_server',
+  'nixd',
+  'clangd',
+  'tinymist',
+  'rust_analyzer',
+}
 
 require('mini.completion').setup {
   lsp_completion = {
@@ -227,7 +265,6 @@ require('mini.completion').setup {
 }
 vim.api.nvim_create_autocmd('LspAttach', {
   group = vim.api.nvim_create_augroup('UserLspConfig', {}),
-  once = true,
   callback = function(ev)
     -- Buffer local mappings.
     -- See `:help vim.lsp.*` for documentation on any of the below functions
@@ -237,10 +274,10 @@ vim.api.nvim_create_autocmd('LspAttach', {
     vim.keymap.set('n', 'K', vim.lsp.buf.hover, opts)
     vim.keymap.set('n', 'gi', vim.lsp.buf.implementation, opts)
     vim.keymap.set('n', '<C-k>', vim.lsp.buf.signature_help, opts)
+    vim.keymap.set('n', 'gt', vim.lsp.buf.type_definition, opts)
     -- vim.keymap.set('n', '<space>wa', vim.lsp.buf.add_workspace_folder, opts)
     -- vim.keymap.set('n', '<space>wr', vim.lsp.buf.remove_workspace_folder, opts)
     -- vim.keymap.set( 'n', '<space>wl', function() print(vim.inspect(vim.lsp.buf.list_workspace_folders())) end, opts)
-    vim.keymap.set('n', '<space>D', vim.lsp.buf.type_definition, opts)
     -- vim.keymap.set('n', '<space>rn', vim.lsp.buf.rename, opts)
     -- vim.keymap.set({ 'n', 'v' }, '<space>ca', vim.lsp.buf.code_action, opts)
     -- vim.keymap.set('n', 'gr', vim.lsp.buf.references, opts)

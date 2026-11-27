@@ -24,6 +24,10 @@
       "rev": "8811f3f3f4dc09d740c67e9ce399e7a541e2e5b2",
       "src": "https://github.com/nvim-lualine/lualine.nvim"
     },
+    "md-render.nvim": {
+      "rev": "56057d92d636a45cdeac5d1857e776e10d279d69",
+      "src": "https://github.com/delphinus/md-render.nvim"
+    },
     "mini.completion": {
       "rev": "09884c629cac1a8c999ffb6c57dc8424450aea5e",
       "src": "https://github.com/nvim-mini/mini.completion"
@@ -78,7 +82,7 @@
     },
     "pi-nvim": {
       "rev": "fbc6f12652234f03d2fe729adbcc3ff61ca7d39a",
-      "src": "https://github.com/carderne/pi-nvim.git"
+      "src": "https://github.com/carderne/pi-nvim"
     },
     "pi.nvim": {
       "rev": "4458f7cef8923ba396728e7218d66002fa07426e",
@@ -90,7 +94,7 @@
     },
     "sudo.nvim": {
       "rev": "10c211716f0f0149ea91732bc12338ade76d4af8",
-      "src": "https://github.com/denialofsandwich/sudo.nvim.git"
+      "src": "https://github.com/denialofsandwich/sudo.nvim"
     },
     "telescope.nvim": {
       "rev": "7ef4d6dccb78ee71e552bbd866176762ad328afa",
@@ -99,6 +103,10 @@
     "toggleterm.nvim": {
       "rev": "9a88eae817ef395952e08650b3283726786fb5fb",
       "src": "https://github.com/akinsho/toggleterm.nvim"
+    },
+    "typst-preview.nvim": {
+      "rev": "1c2e19486397be1c580b560fc50ee36abe329c46",
+      "src": "https://github.com/chomosuke/typst-preview.nvim"
     },
     "vimtex": {
       "rev": "df8892993c1df79b96c2d237c8a0cbcbf72131da",
