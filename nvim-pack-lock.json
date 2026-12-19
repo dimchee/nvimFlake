@@ -16,6 +16,14 @@
       "rev": "4516612fe98ff56ae0415a259ff6361a89419b0a",
       "src": "https://github.com/sindrets/diffview.nvim"
     },
+    "direnv.nvim": {
+      "rev": "9258f9f10c4c729d8296fce0e3ecb12543daad06",
+      "src": "https://github.com/NotAShelf/direnv.nvim"
+    },
+    "flutter-tools.nvim": {
+      "rev": "0ff50ae646599788c71779ffa47ce46350a35724",
+      "src": "https://github.com/nvim-flutter/flutter-tools.nvim"
+    },
     "friendly-snippets": {
       "rev": "6cd7280adead7f586db6fccbd15d2cac7e2188b9",
       "src": "https://github.com/rafamadriz/friendly-snippets"

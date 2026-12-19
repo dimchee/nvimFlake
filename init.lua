@@ -32,11 +32,15 @@ vim.pack.add {
   'https://github.com/carderne/pi-nvim',
   'https://github.com/delphinus/md-render.nvim',
   'https://github.com/chomosuke/typst-preview.nvim',
+  'https://github.com/nvim-flutter/flutter-tools.nvim',
+  'https://github.com/NotAShelf/direnv.nvim',
 }
 
 require('typst-preview').setup {
-    invert_colors = 'auto',
+  invert_colors = 'auto',
 }
+require('direnv').setup {}
+require('flutter-tools').setup {}
 
 require('videre').setup {
   round_units = false,
@@ -322,7 +326,7 @@ vim.lsp.enable {
   'clangd',
   'tinymist',
   'rust_analyzer',
-'texlab',
+  'texlab',
 }
 require('mini.completion').setup {
   lsp_completion = {
@@ -463,5 +467,11 @@ vim.api.nvim_create_autocmd('FileType', {
       vim.api.nvim_win_set_cursor(0, { row, col + 2 })
       vim.cmd 'startinsert'
     end, opts)
+  end,
+})
+vim.api.nvim_create_autocmd('FileType', {
+  pattern = { 'dart' },
+  callback = function()
+    vim.keymap.set('n', '<F5>', '<cmd>FlutterRun<cr>', { silent = true })
   end,
 })
