@@ -228,6 +228,18 @@ vim.api.nvim_create_user_command('OverseerRestartLast', function()
 end, {})
 
 require('nvim-treesitter').setup { install_dir = vim.fn.stdpath 'data' .. '/site' }
+vim.api.nvim_create_autocmd('User', {
+  pattern = 'TSUpdate',
+  callback = function()
+    require('nvim-treesitter.parsers').red = {
+      install_info = {
+        url = 'https://github.com/red/tree-sitter-red',
+        revision = '0625c39db2780453856fc513b1ef0c6009fd6f6c', -- pin; HEAD works too
+        queries = 'queries', -- repo's queries/ dir
+      },
+    }
+  end,
+})
 vim.api.nvim_create_autocmd('PackChanged', {
   callback = function(ev)
     local name, kind = ev.data.spec.name, ev.data.kind
@@ -253,12 +265,11 @@ vim.api.nvim_create_autocmd('User', {
 })
 
 -- https://github.com/bigskysoftware/_hyperscript
-vim.filetype.add {
-  extension = {
-    _hs = 'hyperscript',
-  },
-}
-require('nvim-treesitter').install { 'lua', 'python', 'rust', 'html', 'javascript', 'zig', 'c' }
+vim.filetype.add { extension = { _hs = 'hyperscript' } }
+-- .red and Red/System .reds
+vim.filetype.add { extension = { red = 'red', reds = 'red' } }
+
+require('nvim-treesitter').install { 'lua', 'python', 'rust', 'html', 'javascript', 'zig', 'c', 'red' }
 
 require('conform').setup {
   formatters_by_ft = {
@@ -471,7 +482,5 @@ vim.api.nvim_create_autocmd('FileType', {
 })
 vim.api.nvim_create_autocmd('FileType', {
   pattern = { 'dart' },
-  callback = function()
-    vim.keymap.set('n', '<F5>', '<cmd>FlutterRun<cr>', { silent = true })
-  end,
+  callback = function() vim.keymap.set('n', '<F5>', '<cmd>FlutterRun<cr>', { silent = true }) end,
 })
