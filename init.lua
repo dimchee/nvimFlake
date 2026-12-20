@@ -271,6 +271,13 @@ vim.filetype.add { extension = { red = 'red', reds = 'red' } }
 
 require('nvim-treesitter').install { 'lua', 'python', 'rust', 'html', 'javascript', 'zig', 'c', 'red' }
 
+vim.lsp.config('red_lsp', {
+  cmd = { 'red-lsp' },
+  filetypes = { 'red' },
+  root_markers = { '.git' },
+})
+vim.lsp.enable 'red_lsp'
+
 require('conform').setup {
   formatters_by_ft = {
     lua = { 'stylua' },
@@ -484,3 +491,11 @@ vim.api.nvim_create_autocmd('FileType', {
   pattern = { 'dart' },
   callback = function() vim.keymap.set('n', '<F5>', '<cmd>FlutterRun<cr>', { silent = true }) end,
 })
+
+if 'disable_red_injection' then
+  local join = function(path) return table.concat(vim.fn.readfile(path), '\n') end
+  local text = table.concat(vim.tbl_map(join, vim.treesitter.query.get_files('markdown', 'injections')), '\n')
+  local inj = '(@injection%.language%)%s+%(code_fence_content%)%s+@injection%.content)%s*%)'
+  local patched, n = text:gsub(inj, '%1\n  (#not-eq? @injection.language "red"))')
+  if n > 0 then vim.treesitter.query.set('markdown', 'injections', patched) end
+end
